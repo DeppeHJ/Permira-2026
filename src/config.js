@@ -11,8 +11,11 @@ export const FIREBASE_CONFIG = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-/** URL Web App Google Apps Script untuk kirim & verifikasi OTP. */
+/** URL endpoint layanan kirim & verifikasi OTP. */
 export const OTP_SCRIPT_URL = import.meta.env.VITE_OTP_SCRIPT_URL || ''
+
+/** URL cadangan opsional apabila URL utama terblokir ISP/jaringan pemilih. */
+export const OTP_FALLBACK_URL = import.meta.env.VITE_OTP_FALLBACK_URL || ''
 
 /** Daftar email Admin Panitia yang diizinkan (huruf kecil). */
 export const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')

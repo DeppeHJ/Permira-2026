@@ -349,6 +349,14 @@ export default function App() {
     if (!selections.aiId || !selections.kabemId) {
       throw new Error('Pilihan belum lengkap. Kembali dan pilih kandidat AI serta Kabem.')
     }
+    if (!auth.currentUser?.isAnonymous) {
+      throw new Error('Sesi pemilih tidak valid atau berakhir. Silakan keluar lalu masuk kembali.')
+    }
+    const status = await fetchVoterStatus(activeVoter.npm).catch(() => null)
+    if (status?.hasVoted) {
+      setVoter((prev) => (prev ? { ...prev, hasVoted: true } : prev))
+      throw new Error('Hak suara Anda sudah digunakan sebelumnya.')
+    }
     await verifyOtp({ npm: activeVoter.npm, otp: code })
     try {
       await castVote({ npm: activeVoter.npm, aiId: selections.aiId, kabemId: selections.kabemId })
