@@ -146,7 +146,6 @@ export const AI_CANDIDATES = [
     role: 'Calon Anggota Independen',
     study: 'Teknik Informatika, Angkatan 2023',
     photo: '/images/ai-01.jpg',
-    tagline: 'Mendengar tanpa sekat, bergerak bersama mahasiswa.',
     visi: 'Menjadi penghubung aspirasi yang inklusif, sehingga setiap suara mahasiswa tersampaikan dan ditindaklanjuti secara terbuka.',
     misi: [
       'Membuka kanal aspirasi digital yang dipantau dan dilaporkan setiap bulan.',
@@ -163,7 +162,6 @@ export const AI_CANDIDATES = [
     role: 'Calon Anggota Independen',
     study: 'Manajemen, Angkatan 2024',
     photo: '/images/ai-02.jpg',
-    tagline: 'Independen, objektif, dan berpihak pada mahasiswa.',
     visi: 'Menjaga independensi lembaga kemahasiswaan agar setiap keputusan berpijak pada kepentingan seluruh mahasiswa.',
     misi: [
       'Menyusun mekanisme evaluasi kinerja organisasi kemahasiswaan secara berkala.',
@@ -180,7 +178,6 @@ export const AI_CANDIDATES = [
     role: 'Calon Anggota Independen',
     study: 'Ilmu Komunikasi, Angkatan 2023',
     photo: '/images/ai-03.jpg',
-    tagline: 'Kampus yang bersuara, terbuka, dan saling peduli.',
     visi: 'Mewujudkan ruang kampus yang aman, terbuka, dan berdaya bagi seluruh mahasiswa melalui komunikasi yang jujur.',
     misi: [
       'Mengampanyekan lingkungan kampus yang aman dan bebas perundungan.',

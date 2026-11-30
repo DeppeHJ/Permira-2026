@@ -374,7 +374,9 @@ export function CandidateCard({ candidate, selected, onShowDetail, onChoose }) {
           <p className="mt-1 text-sm font-semibold text-brand">{candidate.role}</p>
           <p className="mt-0.5 text-xs text-ink-soft">{candidate.study}</p>
         </div>
-        <p className="text-sm italic text-ink-soft">“{candidate.tagline}”</p>
+        {isPair && candidate.tagline && (
+          <p className="text-sm italic text-ink-soft">“{candidate.tagline}”</p>
+        )}
 
         <div className="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button

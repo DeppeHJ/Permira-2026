@@ -441,15 +441,17 @@ export default function CandidateEditor({ initial, isNew, saving, onSave, onClos
             />
           </Field>
 
-          <Field label="Slogan" htmlFor="cand-tagline">
-            <input
-              id="cand-tagline"
-              value={form.tagline}
-              onChange={set('tagline')}
-              maxLength={140}
-              className={inputSingle}
-            />
-          </Field>
+          {isPair && (
+            <Field label="Slogan" htmlFor="cand-tagline">
+              <input
+                id="cand-tagline"
+                value={form.tagline}
+                onChange={set('tagline')}
+                maxLength={140}
+                className={inputSingle}
+              />
+            </Field>
+          )}
 
           <Field label="Visi" htmlFor="cand-visi">
             <textarea id="cand-visi" rows={3} value={form.visi} onChange={set('visi')} className={textareaClass} />

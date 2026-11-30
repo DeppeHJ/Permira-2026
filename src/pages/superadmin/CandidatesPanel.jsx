@@ -34,7 +34,9 @@ function CandidateRow({ candidate, onEdit, onDelete }) {
           <span className="truncate font-bold text-white">{candidate.name}</span>
         </p>
         <p className="mt-0.5 truncate text-xs text-gold/70">{candidate.study || 'Jurusan/angkatan belum diisi'}</p>
-        <p className="truncate text-xs italic text-gold/50">“{candidate.tagline || 'Belum ada slogan'}”</p>
+        {candidate.type === 'kabem' && (
+          <p className="truncate text-xs italic text-gold/50">“{candidate.tagline || 'Belum ada slogan'}”</p>
+        )}
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={() => onEdit(candidate)} className={iconBtn} aria-label={`Ubah ${candidate.name}`}>
