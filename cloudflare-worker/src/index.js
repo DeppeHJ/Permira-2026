@@ -332,18 +332,94 @@ async function sendViaBrevo({ toEmail, toName, otp, env }) {
 }
 
 const MAIL_PROVIDERS = {
-  BREVO: { label: 'Brevo', send: sendViaBrevo },
-  MAILKETING: { label: 'Mailketing', send: sendViaMailketing },
-  ZOHO: { label: 'Zoho CPaaS', send: sendViaZoho },
+  BREVO: { key: 'BREVO', label: 'Brevo', send: sendViaBrevo },
+  MAILKETING: { key: 'MAILKETING', label: 'Mailketing', send: sendViaMailketing },
+  ZOHO: { key: 'ZOHO', label: 'Zoho CPaaS', send: sendViaZoho },
 }
+
+const BREVO_QUOTA_DO_NAME = '__brevo_daily_quota__'
 
 function resolveMailProvider(env) {
   const key = String(env.MAIL_PROVIDER || 'BREVO').trim().toUpperCase()
   return MAIL_PROVIDERS[key] || MAIL_PROVIDERS.BREVO
 }
 
+function resolveFallbackProvider(env, primaryKey) {
+  const key = String(env.MAIL_FALLBACK_PROVIDER || '').trim().toUpperCase()
+  if (!key || key === primaryKey) return null
+  return MAIL_PROVIDERS[key] || null
+}
+
+function getBrevoDailyLimit(env) {
+  const parsed = Number.parseInt(String(env.BREVO_DAILY_LIMIT ?? '280').trim(), 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+}
+
+function isQuotaError(err) {
+  const msg = String(err?.message || '').toLowerCase()
+  return (
+    msg.includes('http 402') ||
+    msg.includes('http 429') ||
+    msg.includes('credit') ||
+    msg.includes('quota') ||
+    msg.includes('limit')
+  )
+}
+
 async function sendOtpEmail({ toEmail, toName, otp, env }) {
-  return resolveMailProvider(env).send({ toEmail, toName, otp, env })
+  const primary = resolveMailProvider(env)
+  const fallback = resolveFallbackProvider(env, primary.key)
+  const brevoLimit = primary.key === 'BREVO' ? getBrevoDailyLimit(env) : 0
+  const dayKey = new Date().toISOString().slice(0, 10)
+  const quotaStub =
+    brevoLimit > 0 ? env.OTP_SESSIONS.get(env.OTP_SESSIONS.idFromName(BREVO_QUOTA_DO_NAME)) : null
+
+  let primarySkipped = false
+  let reservedBrevo = false
+
+  if (quotaStub) {
+    const quota = await quotaStub.reserveDailyQuota({ dayKey, limit: brevoLimit })
+    if (quota.allowed) {
+      reservedBrevo = true
+    } else {
+      primarySkipped = true
+      console.warn(
+        `Batas harian ${primary.label} (${brevoLimit}) tercapai, beralih ke ${fallback?.label || 'tidak ada'}.`,
+      )
+    }
+  }
+
+  if (!primarySkipped) {
+    try {
+      await primary.send({ toEmail, toName, otp, env })
+      return primary.key
+    } catch (primaryErr) {
+      if (quotaStub && reservedBrevo) {
+        if (isQuotaError(primaryErr)) {
+          await quotaStub.exhaustDailyQuota({ dayKey, limit: brevoLimit }).catch(() => {})
+        } else {
+          await quotaStub.releaseDailyQuota({ dayKey }).catch(() => {})
+        }
+      }
+      if (!fallback) throw primaryErr
+      console.warn(`${primary.label} gagal (${primaryErr.message}), fallback ke ${fallback.label}...`)
+      try {
+        await fallback.send({ toEmail, toName, otp, env })
+        return fallback.key
+      } catch (fallbackErr) {
+        throw new Error(`${primary.label} (${primaryErr.message}); ${fallback.label} (${fallbackErr.message})`, {
+          cause: fallbackErr,
+        })
+      }
+    }
+  }
+
+  if (!fallback) {
+    throw new Error(`Kuota harian ${primary.label} (${brevoLimit}) habis dan fallback belum diaktifkan`)
+  }
+
+  await fallback.send({ toEmail, toName, otp, env })
+  return fallback.key
 }
 
 /**
@@ -461,6 +537,30 @@ export class OtpSession extends DurableObject {
     await this.ctx.storage.deleteAll()
     return { ok: true }
   }
+
+  async reserveDailyQuota({ dayKey, limit }) {
+    const current = await this.ctx.storage.get('quota')
+    const count = current && current.dayKey === dayKey ? Number(current.count) || 0 : 0
+    if (count >= limit) {
+      return { allowed: false, count }
+    }
+    const nextCount = count + 1
+    await this.ctx.storage.put('quota', { dayKey, count: nextCount })
+    await this.ctx.storage.setAlarm(Date.now() + 48 * 60 * 60 * 1000)
+    return { allowed: true, count: nextCount }
+  }
+
+  async releaseDailyQuota({ dayKey }) {
+    const current = await this.ctx.storage.get('quota')
+    if (!current || current.dayKey !== dayKey) return
+    const nextCount = Math.max(0, (Number(current.count) || 1) - 1)
+    await this.ctx.storage.put('quota', { dayKey, count: nextCount })
+  }
+
+  async exhaustDailyQuota({ dayKey, limit }) {
+    await this.ctx.storage.put('quota', { dayKey, count: limit })
+    await this.ctx.storage.setAlarm(Date.now() + 48 * 60 * 60 * 1000)
+  }
 }
 
 export default {
@@ -470,8 +570,13 @@ export default {
     }
 
     if (request.method === 'GET') {
-      const provider = resolveMailProvider(env).label
-      return jsonResponse(request, env, 200, true, `PEMIRA IKM FIK UI 2026 OTP service aktif (Cloudflare + ${provider}).`)
+      const primary = resolveMailProvider(env)
+      const fallback = resolveFallbackProvider(env, primary.key)
+      const brevoLimit = primary.key === 'BREVO' ? getBrevoDailyLimit(env) : 0
+      const mode = fallback
+        ? `${primary.label}${brevoLimit > 0 ? ` (maks ${brevoLimit}/hari)` : ''} -> fallback ${fallback.label}`
+        : primary.label
+      return jsonResponse(request, env, 200, true, `PEMIRA IKM FIK UI 2026 OTP service aktif (Cloudflare + ${mode}).`)
     }
 
     if (request.method !== 'POST') {

@@ -36,6 +36,8 @@ Worker ini menggantikan `script.google.com` dengan kapasitas paket gratis Cloudf
 
 ## Variabel Opsional (`wrangler.jsonc`)
 - `MAIL_PROVIDER`: `BREVO` (default), `MAILKETING`, atau `ZOHO`
+- `MAIL_FALLBACK_PROVIDER`: `MAILKETING` (otomatis dipakai jika kuota harian Brevo habis atau gagal kirim; kosongkan untuk mematikan fallback)
+- `BREVO_DAILY_LIMIT`: default `280` (margin aman di bawah batas 300/hari paket Free Brevo; ubah ke `0` jika sudah memakai paket berbayar Brevo Starter)
 - `BREVO_API_URL`: default `https://api.brevo.com/v3/smtp/email`
 - `MAILKETING_API_URL`: default `https://api.mailketing.co.id/api/v2/send`
 - `SENDER_EMAIL`: default `noreply@pemira-fikui.my.id`

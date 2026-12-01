@@ -6,6 +6,8 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "permira-ui",
     "MAIL_PROVIDER": "BREVO",
+    "MAIL_FALLBACK_PROVIDER": "MAILKETING",
+    "BREVO_DAILY_LIMIT": "280",
     "BREVO_API_URL": "https://api.brevo.com/v3/smtp/email",
     "MAILKETING_API_URL": "https://api.mailketing.co.id/api/v2/send",
     "ZOHO_API_URL": "https://cpaas.zoho.com/v1.1/email",
