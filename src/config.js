@@ -33,8 +33,8 @@ export const SUPER_ADMIN_EMAILS = (import.meta.env.VITE_SUPER_ADMIN_EMAILS || ''
   .map((email) => email.trim().toLowerCase())
   .filter(Boolean)
 
-/** Masa berlaku kode OTP (detik) — harus sama dengan OTP_TTL_SECONDS di Code.gs. */
-export const OTP_TTL_SECONDS = 180
+/** Masa berlaku kode OTP (detik) — harus sama dengan OTP_TTL_SECONDS di cloudflare-worker/src/index.js. */
+export const OTP_TTL_SECONDS = 600
 
 /** Jeda minimum sebelum OTP dapat dikirim ulang (detik). */
 export const OTP_RESEND_SECONDS = 30

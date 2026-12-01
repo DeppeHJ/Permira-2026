@@ -4,7 +4,8 @@ const NPM_REGEX = /^[A-Za-z0-9]{5,20}$/
 const OTP_REGEX = /^\d{6}$/
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const OTP_TTL_SECONDS = 180
+const OTP_TTL_SECONDS = 600
+const OTP_TTL_MINUTES = Math.round(OTP_TTL_SECONDS / 60)
 const RESEND_COOLDOWN_MS = 25 * 1000
 const MAX_ATTEMPTS = 5
 const SEND_WINDOW_MS = 6 * 60 * 60 * 1000
@@ -89,7 +90,7 @@ function sanitizeDisplayName(raw) {
 }
 
 function buildHtml(nama, otp) {
-  return `<html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#3D1203;font-family:Arial,Helvetica,sans-serif;"><div style="font-family:Arial,Helvetica,sans-serif;background:#3D1203;padding:32px 16px;"><div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;"><div style="background:#BA3D03;color:#ffffff;padding:20px 24px;font-size:20px;font-weight:bold;letter-spacing:1px;">PEMIRA IKM FIK UI 2026</div><div style="padding:28px 24px;color:#1F110B;"><p style="font-size:15px;margin:0 0 12px;">Halo <b>${nama}</b>,</p><p style="font-size:14px;color:#4A3B32;margin:0 0 20px;line-height:1.5;">Berikut adalah kode One-Time Password (OTP) resmi Anda untuk memverifikasi bilik suara:</p><div style="text-align:center;background:#FFF4E0;border:2px dashed #BA3D03;border-radius:12px;padding:18px 0;margin:20px 0;"><span style="font-size:38px;font-weight:bold;letter-spacing:10px;color:#3D1203;font-family:monospace;">${otp}</span></div><p style="font-size:12px;color:#856B5D;line-height:1.5;margin:16px 0 0;">Kode ini berlaku <b>3 menit (${OTP_TTL_SECONDS} detik)</b> dan hanya dapat dipakai satu kali. <b>Jangan pernah membagikan kode ini kepada siapa pun</b>, termasuk pihak panitia.</p></div><div style="background:#F7F4F0;padding:14px 24px;text-align:center;font-size:11px;color:#856B5D;border-top:1px solid #ECE7E1;">PANITIA PEMIRA IKM FIK UI 2026 &bull; Sistem E-Voting Resmi</div></div></div></body></html>`
+  return `<html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#3D1203;font-family:Arial,Helvetica,sans-serif;"><div style="font-family:Arial,Helvetica,sans-serif;background:#3D1203;padding:32px 16px;"><div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;"><div style="background:#BA3D03;color:#ffffff;padding:20px 24px;font-size:20px;font-weight:bold;letter-spacing:1px;">PEMIRA IKM FIK UI 2026</div><div style="padding:28px 24px;color:#1F110B;"><p style="font-size:15px;margin:0 0 12px;">Halo <b>${nama}</b>,</p><p style="font-size:14px;color:#4A3B32;margin:0 0 20px;line-height:1.5;">Berikut adalah kode One-Time Password (OTP) resmi Anda untuk memverifikasi bilik suara:</p><div style="text-align:center;background:#FFF4E0;border:2px dashed #BA3D03;border-radius:12px;padding:18px 0;margin:20px 0;"><span style="font-size:38px;font-weight:bold;letter-spacing:10px;color:#3D1203;font-family:monospace;">${otp}</span></div><p style="font-size:12px;color:#856B5D;line-height:1.5;margin:16px 0 0;">Kode ini berlaku <b>${OTP_TTL_MINUTES} menit (${OTP_TTL_SECONDS} detik)</b> dan hanya dapat dipakai satu kali. <b>Jangan pernah membagikan kode ini kepada siapa pun</b>, termasuk pihak panitia.</p></div><div style="background:#F7F4F0;padding:14px 24px;text-align:center;font-size:11px;color:#856B5D;border-top:1px solid #ECE7E1;">PANITIA PEMIRA IKM FIK UI 2026 &bull; Sistem E-Voting Resmi</div></div></div></body></html>`
 }
 
 function getFirestoreBaseUrl(env) {
@@ -214,7 +215,7 @@ function buildText(nama, otp) {
     `Halo ${nama},`,
     '',
     `Kode OTP PEMIRA IKM FIK UI 2026 Anda: ${otp}`,
-    `Berlaku 3 menit (${OTP_TTL_SECONDS} detik) dan hanya dapat dipakai satu kali.`,
+    `Berlaku ${OTP_TTL_MINUTES} menit (${OTP_TTL_SECONDS} detik) dan hanya dapat dipakai satu kali.`,
     'Jangan pernah membagikan kode ini kepada siapa pun, termasuk pihak panitia.',
   ].join('\n')
 }

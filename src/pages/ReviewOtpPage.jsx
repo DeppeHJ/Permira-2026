@@ -326,7 +326,7 @@ export default function ReviewOtpPage({ voter, selections, onBack, onEdit, onSen
               <p className="text-sm text-ink-soft">
                 Kode 6 digit akan dikirim ke email terdaftar{' '}
                 <strong className="text-ink">{maskEmail(voter.email)}</strong>. Kode berlaku{' '}
-                3 menit ({OTP_TTL_SECONDS} detik) dan hanya dapat dipakai sekali.
+                {Math.round(OTP_TTL_SECONDS / 60)} menit ({OTP_TTL_SECONDS} detik) dan hanya dapat dipakai sekali.
               </p>
 
               <button

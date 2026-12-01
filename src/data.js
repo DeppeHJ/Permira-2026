@@ -84,7 +84,7 @@ export const DEFAULT_FAQS = [
     id: 'faq-01',
     question: 'OTP tidak masuk ke email UI?',
     answer:
-      'Periksa folder Spam / Promosi di akun email kampus Anda. Kode OTP berlaku selama 3 menit dan hanya dapat dipakai sekali. Jika belum masuk, tunggu hitung mundur selesai lalu klik Kirim Ulang OTP atau hubungi Narahubung di bawah.',
+      'Periksa folder Spam / Promosi di akun email kampus Anda. Kode OTP berlaku selama 10 menit dan hanya dapat dipakai sekali. Jika belum masuk, tunggu hitung mundur selesai lalu klik Kirim Ulang OTP atau hubungi Narahubung di bawah.',
   },
   {
     id: 'faq-02',
@@ -320,7 +320,7 @@ export const SOP_TABS = [
     rules: [
       'Gunakan peramban versi terbaru dan pastikan koneksi internet stabil.',
       'Jika OTP belum masuk, periksa folder spam/promosi lalu kirim ulang setelah jeda 30 detik.',
-      'Kode OTP kedaluwarsa dalam 3 menit; minta kode baru bila sudah habis.',
+      'Kode OTP kedaluwarsa dalam 10 menit; minta kode baru bila sudah habis.',
       'Jangan menutup halaman saat proses pengiriman suara berlangsung.',
       'Hubungi Panitia bila data Anda tidak ditemukan atau email terdaftar tidak aktif.',
     ],

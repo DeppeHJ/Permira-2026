@@ -336,7 +336,7 @@ export default function App() {
       type: 'mail',
       title: 'Kode OTP terkirim',
       message:
-        'Periksa email terdaftar Anda (termasuk folder spam). Kode berlaku 3 menit dan hanya dapat dipakai sekali.',
+        'Periksa email terdaftar Anda (termasuk folder spam). Kode berlaku 10 menit dan hanya dapat dipakai sekali.',
       duration: 7000,
     })
   }
